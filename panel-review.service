@@ -1,0 +1,20 @@
+# Copy to /etc/systemd/system/panel-review.service, replace YOURUSER, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now panel-review
+[Unit]
+Description=Panel Review
+After=network.target
+
+[Service]
+User=YOURUSER
+WorkingDirectory=/opt/panel-review
+ExecStart=/usr/bin/python3 /opt/panel-review/server.py run
+Environment=PANEL_HOST=127.0.0.1
+Environment=PANEL_PORT=8080
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/panel-review/data
+
+[Install]
+WantedBy=multi-user.target

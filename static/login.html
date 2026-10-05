@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in to Panel Review</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --bg:#f2f4f7;--surface:#ffffff;--ink:#15233a;--muted:#566377;--line:#d6dde6;
+  --primary:#1d3557;--on-primary:#ffffff;--accent:#0e7c80;--accent-bg:#dbf1ef;
+  --warn:#7a4f06;--warn-bg:#fbefd3;--bad:#a3261f;--ok:#12664a;--ok-bg:#dcf2e8;
+  --ins:#0b6266;--ins-bg:#cfeeeb;--del:#8f4300;--del-bg:#fbe2c6;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0c1522;--surface:#142033;--ink:#e7edf6;--muted:#9db0c6;--line:#27384f;
+    --primary:#8fb4ea;--on-primary:#0c1522;--accent:#6fd3ce;--accent-bg:#12383a;
+    --warn:#f0c27a;--warn-bg:#3d2d10;--bad:#ff9a92;--ok:#7ddfb0;--ok-bg:#12382a;
+    --ins:#8fe7e1;--ins-bg:#124043;--del:#f6bb84;--del-bg:#4a2b0f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0c1522;--surface:#142033;--ink:#e7edf6;--muted:#9db0c6;--line:#27384f;
+  --primary:#8fb4ea;--on-primary:#0c1522;--accent:#6fd3ce;--accent-bg:#12383a;
+  --warn:#f0c27a;--warn-bg:#3d2d10;--bad:#ff9a92;--ok:#7ddfb0;--ok-bg:#12382a;
+  --ins:#8fe7e1;--ins-bg:#124043;--del:#f6bb84;--del-bg:#4a2b0f;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Calibri,"Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3,h4,.title{font-family:Cambria,"Iowan Old Style",Georgia,serif;font-weight:700;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:14px 0 10px;margin-bottom:8px;border-bottom:2px solid var(--primary)}
+.brand h1{font-size:24px;line-height:1.1;color:var(--primary)}
+.sub{font-size:13px;color:var(--muted)}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+h2{font-size:21px;margin:26px 0 8px}
+h3{font-size:17px;margin:20px 0 6px}
+h4{font-size:15px;margin:14px 0 6px}
+p{margin:8px 0}
+.muted,.meta{color:var(--muted)}
+.meta{font-size:14px}
+.title{font-size:17px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;line-height:1.6;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.chip.info{background:var(--accent-bg);color:var(--accent);border-color:transparent}
+.chip.stage{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.chip .x{border:0;background:none;color:inherit;cursor:pointer;font-size:17px;line-height:1;padding:0 0 0 2px}
+.btn{font:inherit;font-size:15px;min-height:40px;padding:6px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--primary)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.primary.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{font:inherit;background:none;border:0;padding:4px 0;color:var(--accent);cursor:pointer;text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;margin:14px 0 4px;font-weight:600;font-size:14px}
+label.inline{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:400}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{display:block;min-height:6.5em;resize:vertical;line-height:1.5;field-sizing:content}
+textarea:disabled,input:disabled,select:disabled{opacity:.7}
+.inline select,.inline input{width:auto}
+input.num{width:72px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px 18px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .grow{flex:1 1 220px;min-width:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.notice{padding:10px 14px;border-radius:8px;border-left:4px solid var(--accent);background:var(--accent-bg);margin:12px 0}
+.notice.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:14px 0 8px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Cambria,"Iowan Old Style",Georgia,serif;font-size:16.5px;line-height:1.65}
+.diff ins{background:var(--ins-bg);color:var(--ins);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.diff del{background:var(--del-bg);color:var(--del);text-decoration:line-through}
+.sec{border-top:1px solid var(--line);padding:4px 0 16px}
+.sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sechead h3{margin:16px 0 6px}
+.sugg,.hist{border-left:3px solid var(--accent);padding:4px 0 6px 14px;margin:14px 0}
+.hist{border-left-color:var(--line)}
+.smeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:4px}
+.note{font-style:italic;color:var(--muted);margin:4px 0}
+.rev{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:4px 16px 14px;margin:14px 0}
+.revhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.revhead h3{margin:14px 0 6px}
+.revf h4{margin:12px 0 2px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.segbtn{flex:1 1 150px;font:inherit;padding:10px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.segbtn:last-child{border-right:0}
+.segbtn.on{background:var(--primary);color:var(--on-primary);font-weight:700}
+.adm{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;margin:12px 0}
+.admhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.backrow{margin:6px 0 0}
+.hint{font-size:13px;color:var(--muted);margin:0 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(560px,92vw);background:var(--primary);color:var(--on-primary);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.wrap{max-width:460px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand"><h1>Panel Review</h1><div class="sub">NSF-style proposal review</div></div></header>
+  <form id="f" class="card" autocomplete="on">
+    <h2>Sign in</h2>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" required autofocus>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div id="msg" class="notice warn" role="alert" hidden></div>
+    <div class="actions"><button class="btn primary" type="submit">Sign in</button></div>
+    <p class="meta">Your instructor sends you your password. You can change it after you sign in.</p>
+  </form>
+</main>
+<script src="/login.js"></script>
+</body>
+</html>

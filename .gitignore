@@ -1,0 +1,11 @@
+# Student work, accounts and passwords never go to GitHub.
+data/
+*.db
+*.db-wal
+*.db-shm
+students.csv
+credentials*.csv
+# Python and macOS clutter
+__pycache__/
+*.pyc
+.DS_Store

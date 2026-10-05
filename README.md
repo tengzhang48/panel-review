@@ -1,0 +1,145 @@
+# Panel Review
+
+NSF-style review for a class. Students submit a proposal summary in three blocks (Overview, Intellectual
+Merit, Broader Impacts), review each other's proposals, then a panel edits one summary with tracked changes
+and the scribe finalizes it. One Python file, no packages to install, one SQLite file for all data.
+Runs on a Mac or a Linux VM with Python 3.9 or newer.
+
+## Keep the code on GitHub
+
+Make the repository **private**. The included `.gitignore` keeps the `data` folder (all student work and
+accounts), `students.csv` and `credentials.csv` out of git. Check `git status` before your first commit.
+
+```
+# On github.com: New repository, name it panel-review, choose Private, add nothing else.
+cd panel-review
+git init -b main
+git add .
+git status        # data/, students.csv and credentials.csv must NOT be listed
+git commit -m "Panel Review"
+git remote add origin https://github.com/YOUR-NAME/panel-review.git
+git push -u origin main
+```
+
+On another machine later: `git clone` it. Back up `data/` separately; it is deliberately not in git.
+
+## Run it on a Mac
+
+```
+cd panel-review
+python3 --version          # 3.9 or newer. If macOS offers to install developer tools, accept.
+python3 selftest.py        # about a minute; must end with ALL SERVER TESTS PASSED
+
+python3 server.py init-admin --email you@school.edu --name "Your Name"   # prints your password
+cp students.example.csv students.csv                                     # edit: name,email,team
+python3 server.py import-users students.csv --out credentials.csv        # one password per student
+
+caffeinate -i python3 server.py run     # caffeinate keeps the Mac awake while the server runs
+```
+
+Students can't reach `localhost`, so in a second Terminal window give it a public HTTPS address:
+
+```
+brew install cloudflared                          # once; needs Homebrew (brew.sh)
+cloudflared tunnel --url http://localhost:8080
+```
+
+It prints an address like `https://four-random-words.trycloudflare.com`. That is the link for students
+(and for you).
+
+- The site is up only while both windows run and the Mac is awake and online. Keep it plugged in with the
+  lid open for as long as students are working, not just during class.
+- The address changes every time you restart `cloudflared`, so post the new one when that happens.
+- Anyone can find the address, but everything except the sign-in page needs an account.
+- Traffic passes through Cloudflare's network. Quick tunnels are meant for temporary use; for a whole
+  term, a VM is sturdier.
+
+## Run it on a Linux VM
+
+```
+sudo unzip panel-review.zip -d /opt && sudo chown -R $USER /opt/panel-review   # or git clone
+cd /opt/panel-review
+python3 server.py init-admin --email you@school.edu --name "Your Name"
+python3 server.py import-users students.csv --out credentials.csv
+```
+
+1. Put `panel-review.service` in `/etc/systemd/system/`, replace `YOURUSER` with the account that owns the
+   folder (not root), then `sudo systemctl daemon-reload && sudo systemctl enable --now panel-review`.
+2. Use `Caddyfile.example` or `nginx.example.conf` to serve it on your hostname with HTTPS. The service
+   listens only on 127.0.0.1:8080, so students reach it through the proxy. Open ports 80 and 443 only.
+
+Quick test before HTTPS is set up: `python3 server.py run --host 0.0.0.0`, then http://VM-ADDRESS:8080
+(plain HTTP, so use a test password), or keep the default and tunnel: `ssh -L 8080:localhost:8080 you@VM`.
+
+Settings (environment variables): `PANEL_DB` database path (default `data/panel.db`), `PANEL_HOST`,
+`PANEL_PORT`, `PANEL_COOKIE_SECURE=1` to force Secure cookies, `PANEL_ALLOWED_HOSTS` extra allowed
+hostnames, comma separated.
+
+## Accounts
+
+Send each student their own email and password from `credentials.csv`, then delete the file. Students can
+change their password under Account. Running the import again updates names and teams but never changes
+passwords; `python3 server.py reset-password --email someone@school.edu` gives someone a new one and signs
+them out. The optional `team` column keeps teammates from reviewing each other's proposals and lets a team
+read the feedback on its proposal; you can also edit teams on the Instructor screen.
+
+**Remove** on the class roster deletes that student's account. Their saved work stays. To add them back,
+import them again; they get a new account.
+
+## Running the class
+
+Instructor screen, Stage row, in this order:
+
+1. **Submissions open.** Students write their three blocks. Close this stage before assigning, because
+   reviewers can read a proposal as soon as it is assigned to them.
+2. Press **Assign proposals without reviewers**. It never picks the author or the author's team and spreads
+   the load evenly. Adjust any proposal by hand: add or remove reviewers, choose the scribe. **Reassign all**
+   leaves alone any proposal that already has a submitted review.
+3. **Reviews open.** Reviewers write three blocks and a rating. Drafts are private, even from you. Other
+   reviewers' reviews appear to a reviewer only after they submit their own.
+4. **Panel open.** The scribe edits the summary directly; every save is kept as a version. Other reviewers
+   suggest edits that show as tracked changes (insertions and deletions) for the scribe to accept or reject.
+   The scribe finalizes; the server records the summary text as it stands at that moment. Only you can
+   reopen. Authors then see the final summary and the reviews, with reviewer names removed. Download Word,
+   Download text and Copy text are on the summary screen.
+5. **Closed** makes everything read-only.
+
+## Change the three blocks
+
+Open `static/app.js` and edit the `BLOCKS` list near the top. Titles and the review prompts can change
+freely. Keep each `k` the same once people have saved work, or their text will look missing. Reload the page.
+
+## Back up and clean up
+
+```
+python3 - <<'PY'
+import sqlite3; s = sqlite3.connect('data/panel.db'); d = sqlite3.connect('data/backup.db'); s.backup(d)
+PY
+python3 server.py list-users
+```
+
+The database and password files are created readable by your account only. At the end of the term, copy
+what you want to keep, then delete the `data` folder.
+
+## What the server enforces
+
+Not just the page: who may write what (authors their own summary during Submissions; reviewers only for
+proposals assigned to them; only the scribe edits and finalizes the summary, during the panel stage; only you
+assign reviewers, set stages, reopen, remove accounts), who may read what (reviews hidden until you submit
+yours; drafts private; reviewer identities removed for authors), input checks, login throttling, hashed
+passwords (PBKDF2-SHA256), HttpOnly SameSite cookies, a strict content security policy.
+`python3 selftest.py` runs 142 checks against a temporary copy on a free port and leaves your data alone.
+
+## Not included
+
+- SU single sign-on. Accounts come from your CSV. Single sign-on would need SU IT to register the app.
+- Email. You send the passwords yourself.
+- File upload. Summaries are pasted text.
+
+## Troubleshooting
+
+- **"Request origin not allowed"** after signing in: the proxy or tunnel is not passing the Host header,
+  or the hostname differs. Start the server with `PANEL_ALLOWED_HOSTS=your.host.name`.
+- **Signed in but sent back to the login page** over plain http: you set `PANEL_COOKIE_SECURE=1` without
+  HTTPS. Use HTTPS or unset it.
+- **Forgot password:** `reset-password` above.

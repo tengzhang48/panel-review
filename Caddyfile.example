@@ -1,0 +1,4 @@
+# Caddy gets and renews the HTTPS certificate by itself. Replace the hostname.
+panel.yourschool.edu {
+    reverse_proxy 127.0.0.1:8080
+}

@@ -1,29 +1,45 @@
 # Panel Review
 
-NSF-style review for a class. Students submit a proposal summary in three blocks (Overview, Intellectual
-Merit, Broader Impacts), review each other's proposals, then a panel edits one summary with tracked changes
-and the scribe finalizes it. One Python file, no packages to install, one SQLite file for all data.
-Runs on a Mac or a Linux VM with Python 3.9 or newer.
+A small web app for running an NSF-style mock review panel in a class.
 
-## Keep the code on GitHub
+Each student writes a one-page proposal summary in three parts: Overview, Intellectual Merit and Broader
+Impacts. Students then review each other's summaries and give each one a rating on NSF's scale (Excellent,
+Very Good, Good, Fair, Poor). For each proposal, one reviewer acts as the scribe and writes the panel
+summary, while the other reviewers suggest edits as tracked changes. When the panel is done, each author sees
+the final panel summary and the reviews, with reviewer names removed.
 
-Make the repository **private**. The included `.gitignore` keeps the `data` folder (all student work and
-accounts), `students.csv` and `credentials.csv` out of git. Check `git status` before your first commit.
+It is one Python file with no packages to install. All student work stays in one SQLite file on your own
+computer. It runs on a Mac or a Linux server with Python 3.9 or newer.
+
+It was written for a mock NSF panel in a graduate course at Syracuse University in Fall 2026.
+
+## How a class uses it
+
+You move the class through these steps on the Instructor screen:
+
+1. **Submissions.** Each student writes their summary.
+2. **Assign reviewers.** The app assigns reviewers, never the author or the author's teammates, and spreads
+   the load evenly. You can adjust by hand and choose a scribe for each proposal.
+3. **Reviews.** Reviewers write three parts and choose a rating. A reviewer sees the other reviews only
+   after submitting their own.
+4. **Panel.** The scribe edits the panel summary. The other reviewers suggest tracked changes, which the
+   scribe accepts or rejects. Once the scribe finalizes it, the author can read the panel summary and the
+   reviews.
+5. **Closed.** Everything becomes read-only.
+
+Details are under [Running the class](#running-the-class).
+
+## Get the code
+
+On this page, choose **Code › Download ZIP** and unzip it. Or, if you use git:
 
 ```
-# On github.com: New repository, name it panel-review, choose Private, add nothing else.
-cd panel-review
-git init -b main
-git add .
-git status        # data/, students.csv and credentials.csv must NOT be listed
-git commit -m "Panel Review"
-git remote add origin https://github.com/YOUR-NAME/panel-review.git
-git push -u origin main
+git clone https://github.com/tengzhang48/panel-review.git
 ```
-
-On another machine later: `git clone` it. Back up `data/` separately; it is deliberately not in git.
 
 ## Run it on a Mac
+
+Open Terminal and run:
 
 ```
 cd panel-review
@@ -37,10 +53,13 @@ python3 server.py import-users students.csv --out credentials.csv        # one p
 caffeinate -i python3 server.py run     # caffeinate keeps the Mac awake while the server runs
 ```
 
-Students can't reach `localhost`, so in a second Terminal window give it a public HTTPS address:
+`students.csv` has one row per student: `name,email,team`. The team column is optional.
+
+Students can't reach `localhost`, so in a second Terminal window give the site a public HTTPS address with
+Cloudflare's free `cloudflared` tool. Install it once, with Homebrew (`brew install cloudflared`) or by
+downloading the macOS file from https://github.com/cloudflare/cloudflared/releases, then run:
 
 ```
-brew install cloudflared                          # once; needs Homebrew (brew.sh)
 cloudflared tunnel --url http://localhost:8080
 ```
 
@@ -52,9 +71,9 @@ It prints an address like `https://four-random-words.trycloudflare.com`. That is
 - The address changes every time you restart `cloudflared`, so post the new one when that happens.
 - Anyone can find the address, but everything except the sign-in page needs an account.
 - Traffic passes through Cloudflare's network. Quick tunnels are meant for temporary use; for a whole
-  term, a VM is sturdier.
+  term, a Linux server is sturdier.
 
-## Run it on a Linux VM
+## Run it on a Linux server
 
 ```
 sudo unzip panel-review.zip -d /opt && sudo chown -R $USER /opt/panel-review   # or git clone
@@ -68,8 +87,8 @@ python3 server.py import-users students.csv --out credentials.csv
 2. Use `Caddyfile.example` or `nginx.example.conf` to serve it on your hostname with HTTPS. The service
    listens only on 127.0.0.1:8080, so students reach it through the proxy. Open ports 80 and 443 only.
 
-Quick test before HTTPS is set up: `python3 server.py run --host 0.0.0.0`, then http://VM-ADDRESS:8080
-(plain HTTP, so use a test password), or keep the default and tunnel: `ssh -L 8080:localhost:8080 you@VM`.
+Quick test before HTTPS is set up: `python3 server.py run --host 0.0.0.0`, then http://SERVER-ADDRESS:8080
+(plain HTTP, so use a test password), or keep the default and tunnel: `ssh -L 8080:localhost:8080 you@SERVER`.
 
 Settings (environment variables): `PANEL_DB` database path (default `data/panel.db`), `PANEL_HOST`,
 `PANEL_PORT`, `PANEL_COOKIE_SECURE=1` to force Secure cookies, `PANEL_ALLOWED_HOSTS` extra allowed
@@ -90,12 +109,12 @@ import them again; they get a new account.
 
 Instructor screen, Stage row, in this order:
 
-1. **Submissions open.** Students write their three blocks. Close this stage before assigning, because
+1. **Submissions open.** Students write their three parts. Close this stage before assigning, because
    reviewers can read a proposal as soon as it is assigned to them.
 2. Press **Assign proposals without reviewers**. It never picks the author or the author's team and spreads
    the load evenly. Adjust any proposal by hand: add or remove reviewers, choose the scribe. **Reassign all**
    leaves alone any proposal that already has a submitted review.
-3. **Reviews open.** Reviewers write three blocks and a rating. Drafts are private, even from you. Other
+3. **Reviews open.** Reviewers write three parts and a rating. Drafts are private, even from you. Other
    reviewers' reviews appear to a reviewer only after they submit their own.
 4. **Panel open.** The scribe edits the summary directly; every save is kept as a version. Other reviewers
    suggest edits that show as tracked changes (insertions and deletions) for the scribe to accept or reject.
@@ -104,7 +123,7 @@ Instructor screen, Stage row, in this order:
    Download text and Copy text are on the summary screen.
 5. **Closed** makes everything read-only.
 
-## Change the three blocks
+## Change the three parts
 
 Open `static/app.js` and edit the `BLOCKS` list near the top. Titles and the review prompts can change
 freely. Keep each `k` the same once people have saved work, or their text will look missing. Reload the page.
@@ -121,6 +140,15 @@ python3 server.py list-users
 The database and password files are created readable by your account only. At the end of the term, copy
 what you want to keep, then delete the `data` folder.
 
+## Keep student data private
+
+All student work, accounts and passwords live in the `data` folder on your computer. The page loads nothing
+from other sites; the only outside service is the tunnel or proxy you choose so students can reach it.
+
+If you keep your own copy of this code on GitHub, make that repository **private**. The included
+`.gitignore` keeps `data/`, `students.csv` and `credentials.csv` out of git, but check `git status` before
+every commit: none of those three should be listed.
+
 ## What the server enforces
 
 Not just the page: who may write what (authors their own summary during Submissions; reviewers only for
@@ -132,7 +160,7 @@ passwords (PBKDF2-SHA256), HttpOnly SameSite cookies, a strict content security 
 
 ## Not included
 
-- SU single sign-on. Accounts come from your CSV. Single sign-on would need SU IT to register the app.
+- Campus single sign-on. Accounts come from your CSV.
 - Email. You send the passwords yourself.
 - File upload. Summaries are pasted text.
 
@@ -143,3 +171,7 @@ passwords (PBKDF2-SHA256), HttpOnly SameSite cookies, a strict content security 
 - **Signed in but sent back to the login page** over plain http: you set `PANEL_COOKIE_SECURE=1` without
   HTTPS. Use HTTPS or unset it.
 - **Forgot password:** `reset-password` above.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

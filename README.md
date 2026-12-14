@@ -13,6 +13,10 @@ computer. It runs on a Mac or a Linux server with Python 3.9 or newer.
 
 It was written for a mock NSF panel in a graduate course at Syracuse University in Fall 2026.
 
+**See it first:** the guide with screenshots, and a demo you can click through as the instructor or any
+student, are at https://tengzhang48.github.io/panel-review/. The demo uses a made-up class and keeps
+everything in your own browser.
+
 ## How a class uses it
 
 You move the class through these steps on the Instructor screen:
@@ -171,6 +175,17 @@ passwords (PBKDF2-SHA256), HttpOnly SameSite cookies, a strict content security 
 - **Signed in but sent back to the login page** over plain http: you set `PANEL_COOKIE_SECURE=1` without
   HTTPS. Use HTTPS or unset it.
 - **Forgot password:** `reset-password` above.
+
+## The website
+
+The guide and demo are the `docs` folder, published with GitHub Pages (Settings › Pages › Deploy from a
+branch › `main` › `/docs`).
+
+- `docs/demo` runs the real `static/app.js` and `static/logic.js` with a made-up class. In place of the
+  server, `docs/demo/demo-shim.js` applies the same read and write rules as `server.py` and keeps everything
+  in the visitor's browser. If you change those rules in `server.py`, make the same change there.
+- After changing anything in `static/`, run `python3 docs/build_demo.py` to update the demo, then
+  `python3 docs/make_screenshots.py` to retake the screenshots (needs Google Chrome).
 
 ## License
 

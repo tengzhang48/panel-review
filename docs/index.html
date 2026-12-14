@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Panel Review: an NSF-style mock review panel for your class</title>
+<meta name="description" content="A small, free web app for running an NSF-style mock review panel in a class: proposal summaries, peer reviews, and a panel summary with tracked changes.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f2f4f7;--surface:#ffffff;--ink:#15233a;--muted:#566377;--line:#d6dde6;
+  --primary:#1d3557;--on-primary:#ffffff;--accent:#0e7c80;--accent-bg:#dbf1ef;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1522;--surface:#142033;--ink:#e7edf6;--muted:#9db0c6;--line:#27384f;
+    --primary:#8fb4ea;--on-primary:#0c1522;--accent:#6fd3ce;--accent-bg:#12383a}
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Calibri,"Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:Cambria,"Iowan Old Style",Georgia,serif;line-height:1.2;margin:0}
+h1{font-size:40px;color:var(--primary)}
+h2{font-size:27px;margin:56px 0 12px}
+h3{font-size:21px;margin:0 0 6px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 72px}
+header{padding:48px 0 8px}
+.lead{font-size:21px;color:var(--muted);margin:12px 0 22px;max-width:680px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600}
+.btn:hover{border-color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+figure{margin:20px 0 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(21,35,58,.08);background:#f2f4f7}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:step}
+.steps>li{counter-increment:step;margin:40px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+.steps>li:first-child{border-top:0;padding-top:0;margin-top:20px}
+.steps h3::before{content:counter(step) ". ";color:var(--accent)}
+.steps figure{max-width:760px}
+.try{font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.card h3{font-size:18px}
+.card p{margin:6px 0 0;font-size:16px}
+ul.plain{padding-left:20px}
+ul.plain li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Panel Review</h1>
+  <p class="lead">A small web app for running an NSF-style mock review panel in your class. Students write a one-page
+  proposal summary, review each other&rsquo;s, and each panel writes one summary together.</p>
+  <div class="buttons">
+    <a class="btn primary" href="demo/">Try the demo</a>
+    <a class="btn" href="https://github.com/tengzhang48/panel-review">Get the code</a>
+    <a class="btn" href="https://github.com/tengzhang48/panel-review#readme">Setup guide</a>
+  </div>
+  <figure>
+    <img src="images/student-home.png" width="960" height="540"
+         alt="A student's home screen. It shows the student's own proposal, marked Panel summary ready, and two proposals to review, one with the review submitted and one with a draft saved.">
+    <figcaption>What a student sees during the panel stage.</figcaption>
+  </figure>
+</header>
+
+<h2>What it does</h2>
+<ul class="plain">
+  <li>Each student writes a one-page summary in NSF&rsquo;s three parts: Overview, Intellectual Merit and Broader Impacts.</li>
+  <li>Students review each other&rsquo;s summaries and give each a rating on NSF&rsquo;s scale, from Excellent to Poor.</li>
+  <li>For each proposal, one reviewer acts as the scribe and writes the panel summary. The other reviewers suggest
+    edits, which appear as tracked changes for the scribe to accept or reject.</li>
+  <li>When the panel is done, each author reads the panel summary and the reviews, with reviewer names removed.</li>
+</ul>
+<p>You decide when each stage opens and closes, and who reviews what. Reviewers are never assigned their own proposal
+or a teammate&rsquo;s.</p>
+
+<h2>How a class uses it</h2>
+<ol class="steps">
+  <li>
+    <h3>Students write their summaries</h3>
+    <p>While submissions are open, each student writes a title and the three parts. They can come back and revise
+    until you close submissions.</p>
+    <p class="try"><a href="demo/?as=ana&amp;steps=open:u_ana,tab:proposal">See Ana&rsquo;s summary in the demo</a></p>
+    <figure><img src="images/submit.png" width="960" height="830" loading="lazy"
+      alt="The summary form, with a title and boxes for Overview, Intellectual Merit and Broader Impacts, and a Save summary button."></figure>
+  </li>
+  <li>
+    <h3>You assign reviewers</h3>
+    <p>One button gives every proposal that has no reviewers yet the number you choose, spreading the load evenly.
+    You can add or remove reviewers by hand and pick the scribe for each proposal. The Stage row moves the class from
+    submissions to reviews, to the panel, to closed.</p>
+    <p class="try"><a href="demo/?as=prof">See the instructor screen in the demo</a></p>
+    <figure><img src="images/instructor.png" width="960" height="872" loading="lazy"
+      alt="The instructor screen, with the four stages at the top and each proposal listed with its reviewers, the scribe, and how many reviews are in."></figure>
+  </li>
+  <li>
+    <h3>Reviewers write their reviews</h3>
+    <p>Each review has the same three parts and a rating. Drafts save as the reviewer types and stay private, even
+    from the instructor. A reviewer can read the other reviews on the panel only after submitting their own.</p>
+    <p class="try"><a href="demo/?as=ana&amp;steps=open:u_fay,tab:myreview">See a review in the demo</a></p>
+    <figure><img src="images/review.png" width="960" height="880" loading="lazy"
+      alt="A submitted review with Overview, Intellectual Merit and Broader Impacts filled in, the rating Very Good, and an Update review button."></figure>
+  </li>
+  <li>
+    <h3>The panel writes its summary</h3>
+    <p>The scribe writes the panel summary, and every save is kept as a version. The other reviewers suggest edits,
+    shown as tracked changes, and the scribe accepts or rejects each one. When the panel agrees, the scribe
+    finalizes it.</p>
+    <p class="try"><a href="demo/?as=ana&amp;steps=open:u_fay,tab:summary">See the panel summary in the demo</a></p>
+    <figure><img src="images/panel.png" width="960" height="962" loading="lazy"
+      alt="The panel summary in progress. A suggested edit from another reviewer shows the added words highlighted, with Accept and Reject buttons for the scribe."></figure>
+  </li>
+  <li>
+    <h3>Authors read the feedback</h3>
+    <p>Once the summary is final, the author reads it with the reviews, labeled Reviewer 1, Reviewer 2 and so on.
+    The summary can be downloaded as a Word file or as text.</p>
+    <p class="try"><a href="demo/?as=ana&amp;steps=open:u_ana,tab:reviews">See the author&rsquo;s view in the demo</a></p>
+    <figure><img src="images/feedback.png" width="960" height="980" loading="lazy"
+      alt="The author's view of the reviews, labeled Reviewer 1 and Reviewer 2 with their ratings, and no reviewer names."></figure>
+  </li>
+</ol>
+
+<h2>Try the demo</h2>
+<p>The <a href="demo/">demo</a> runs the real app with a made-up class of six students in the middle of a panel. Use
+<strong>Viewing as</strong> at the top to switch between the instructor and any student and see what each one
+sees. You can submit reviews, suggest and accept edits, finalize a summary, or change the stage. Everything you do
+stays in your own browser, and <strong>Reset demo</strong> starts it over.</p>
+
+<h2>What you need</h2>
+<div class="grid">
+  <div class="card"><h3>A computer to run it</h3><p>A Mac or a Linux server with Python 3.9 or newer. The app itself
+    needs no other packages.</p></div>
+  <div class="card"><h3>A class roster</h3><p>A spreadsheet of names and email addresses. The app creates one password
+    per student for you to send out.</p></div>
+  <div class="card"><h3>A web address</h3><p>On a Mac, Cloudflare&rsquo;s free <code>cloudflared</code> tool gives
+    students a link. On a server, use your own address with HTTPS.</p></div>
+</div>
+<p>The <a href="https://github.com/tengzhang48/panel-review#readme">setup guide</a> has the commands, step by step.</p>
+
+<h2>Student privacy</h2>
+<ul class="plain">
+  <li>All student work stays in one file on your computer. The page loads nothing from other websites.</li>
+  <li>The server enforces who can read and write what, not just the page: drafts are private, reviews stay hidden
+    until a reviewer submits their own, and authors never see reviewer names.</li>
+  <li>Passwords are stored only as secure hashes.</li>
+</ul>
+
+<footer>
+  <p>Panel Review is free to use and adapt under the <a href="https://github.com/tengzhang48/panel-review/blob/main/LICENSE">MIT License</a>.
+  It was written for a mock NSF panel in a graduate course at Syracuse University in Fall 2026.
+  <a href="https://github.com/tengzhang48/panel-review">Code on GitHub</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>
